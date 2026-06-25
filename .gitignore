@@ -1,0 +1,10 @@
+# Git Ignore
+config.json
+chat_history.json
+downloads/
+__pycache__/
+*.pyc
+.agents/
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="IP CHAT - Next Generation P2P Messenger for Local Networks">
+    <meta name="theme-color" content="#060b11">
+    <title>IP CHAT - Next Level P2P Messenger</title>
+    <link rel="icon" href="../shared/LOGO_AI.ico" type="image/x-icon">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css?v=6">
+    <script src="app.js?v=6" defer></script>
+</head>
+<body>
+    <!-- Visual JS Error Logger Overlay -->
+    <script>
+        window.onerror = function(message, source, lineno, colno, error) {
+            const div = document.createElement('div');
+            div.style.position = 'fixed';
+            div.style.top = '10px';
+            div.style.left = '10px';
+            div.style.right = '10px';
+            div.style.background = 'rgba(255, 23, 68, 0.95)';
+            div.style.color = '#fff';
+            div.style.padding = '15px';
+            div.style.borderRadius = '10px';
+            div.style.zIndex = '10000';
+            div.style.fontFamily = 'monospace';
+            div.style.fontSize = '12px';
+            div.style.boxShadow = '0 0 20px rgba(255, 0, 0, 0.5)';
+            div.innerHTML = '<strong>Browser Console JS Error:</strong> ' + message + '<br><small>Location: ' + source + ':' + lineno + ':' + colno + '</small>';
+            document.body.appendChild(div);
+            return false;
+        };
+    </script>
+
+    <!-- Connection Status Bar -->
+    <div class="connection-bar" id="connection-bar"></div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <header class="sidebar-header">
+                <div class="logo-area">
+                    <div class="logo-icon-wrapper">
+                        <div class="pulse-logo"></div>
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>IP CHAT</h1>
+                        <span class="logo-sub">P2P Network</span>
+                    </div>
+                </div>
+                <div class="sidebar-header-actions">
+                    <button id="btn-scan" title="Scan local network for peers" class="btn-icon glow-hover">
+                        <i data-lucide="refresh-cw"></i>
+                    </button>
+                    <button id="btn-toggle-settings" title="Configuration & settings" class="btn-icon glow-hover">
+                        <i data-lucide="settings"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- User Profile Quick Card -->
+            <div class="user-quick-card">
+                <div class="avatar-wrapper">
+                    <div class="user-avatar" id="my-avatar">U</div>
+                    <span class="status-dot online" id="my-status-dot"></span>
+                </div>
+                <div class="user-info">
+                    <h3 class="user-name" id="my-display-name">Loading...</h3>
+                    <p class="user-ip" id="my-display-host">host-pc</p>
+                </div>
+                <div class="user-status-selector">
+                    <select id="quick-status">
+                        <option value="online">🟢 Online</option>
+                        <option value="busy">🔴 Busy</option>
+                        <option value="away">🟡 Away</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Search Peers -->
+            <div class="search-box-container">
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="peer-search" placeholder="Search peers by name or IP...">
+                </div>
+            </div>
+
+            <!-- Sidebar Navigation Tabs -->
+            <div class="sidebar-tabs">
+                <button class="tab-btn active" id="tab-chats" title="Recent conversations">
+                    <i data-lucide="message-square"></i>
+                    <span>Chats</span>
+                    <span class="tab-count" id="chats-tab-badge" style="display: none;">0</span>
+                </button>
+                <button class="tab-btn" id="tab-active" title="Discovered online peers">
+                    <i data-lucide="users"></i>
+                    <span>Active</span>
+                    <span class="tab-count" id="active-tab-badge" style="display: none;">0</span>
+                </button>
+            </div>
+
+            <!-- Chats Section -->
+            <div class="peer-list-container" id="chats-container">
+                <div class="peer-list-section-label">
+                    <span>Recent Chats</span>
+                    <span id="chats-count">0</span>
+                </div>
+                <ul class="peer-list" id="chats-ul">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i data-lucide="message-square"></i>
+                        </div>
+                        <p class="empty-state-title">No recent chats</p>
+                        <p class="empty-state-desc">Select a peer to start chatting.</p>
+                    </div>
+                </ul>
+            </div>
+
+            <!-- Active Now Section -->
+            <div class="peer-list-container hidden" id="active-container">
+                <div class="peer-list-section-label">
+                    <span>Active Now</span>
+                    <span id="active-peer-count">0</span>
+                </div>
+                <ul class="peer-list" id="peers-ul">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i data-lucide="wifi-off"></i>
+                        </div>
+                        <p class="empty-state-title">No peers discovered yet</p>
+                        <p class="empty-state-desc">Click scan to search.</p>
+                    </div>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- CHAT WINDOW PANEL -->
+        <main class="chat-area">
+            <!-- WELCOME SCREEN -->
+            <div class="chat-welcome-state welcome-screen" id="chat-welcome">
+                <div class="welcome-bg-art">
+                    <div class="welcome-circle"></div>
+                    <div class="welcome-circle"></div>
+                    <div class="welcome-circle"></div>
+                </div>
+                <div class="welcome-center">
+                    <div class="welcome-icon">
+                        <i data-lucide="shield-check"></i>
+                    </div>
+                    <h2>IP Messenger <span>Next-Gen</span></h2>
+                    <p>Select a discovered peer from the sidebar to establish a secure, zero-latency server-client P2P connection.</p>
+                    <div class="welcome-info-badges">
+                        <span class="welcome-badge"><i data-lucide="zap"></i> Non-Blocking UDP/TCP</span>
+                        <span class="welcome-badge"><i data-lucide="file"></i> Drag & Drop File Sharing</span>
+                        <span class="welcome-badge"><i data-lucide="globe"></i> Cross-Subnet Scanning</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVE CHAT SCREEN -->
+            <div class="chat-active-state hidden" id="chat-active">
+                <!-- Chat Header -->
+                <header class="chat-header">
+                    <!-- Mobile hamburger -->
+                    <button class="mobile-hamburger" id="btn-mobile-sidebar" title="Open sidebar">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <!-- Mobile back button -->
+                    <button class="btn-back-mobile btn-icon" id="btn-back-mobile" title="Back to chats">
+                        <i data-lucide="arrow-left"></i>
+                    </button>
+                    <div class="chat-header-avatar">
+                        <div class="header-avatar" id="chat-peer-avatar">P</div>
+                        <span class="status-dot" id="chat-peer-status-dot"></span>
+                    </div>
+                    <div class="chat-header-info">
+                        <h2 class="chat-header-name" id="chat-peer-name">Alice</h2>
+                        <p class="chat-header-status" id="chat-peer-details">192.168.1.45 • alice-pc</p>
+                    </div>
+                    <div class="chat-header-actions">
+                        <button id="btn-clear-chat" title="Clear chat history" class="btn-icon">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                        <button id="btn-header-attach" title="Send files" class="btn-icon">
+                            <i data-lucide="paperclip"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Message List Area -->
+                <div class="chat-messages-container" id="chat-messages-box">
+                    <div class="chat-wallpaper"></div>
+                    <div class="messages-list" id="messages-list-ul">
+                    </div>
+                </div>
+
+                <!-- Typing indicator -->
+                <div class="typing-indicator-wrapper hidden" id="typing-indicator">
+                    <div class="typing-dot-container">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                    <span class="typing-text">typing...</span>
+                </div>
+
+                <!-- Input Action Bar -->
+                <footer class="chat-input-bar">
+                    <div class="drop-zone-overlay hidden" id="drop-overlay">
+                        <div class="drop-content">
+                            <i data-lucide="upload-cloud"></i>
+                            <p>Drop files here to share with <span id="drop-peer-name">Peer</span></p>
+                        </div>
+                    </div>
+
+                    <button id="btn-attach" title="Attach file" class="btn-action-attach">
+                        <i data-lucide="plus"></i>
+                    </button>
+                    <input type="file" id="file-input" class="hidden" multiple>
+
+                    <div class="attachment-preview-drawer hidden" id="attachment-preview">
+                        <div class="preview-files-list" id="preview-files-list"></div>
+                        <button id="btn-cancel-attachments" class="btn-close-preview"><i data-lucide="x"></i></button>
+                    </div>
+
+                    <div class="input-text-wrapper">
+                        <input type="text" id="chat-input" placeholder="Type a message..." autocomplete="off">
+                    </div>
+
+                    <button id="btn-send" class="btn-send glow-hover">
+                        <i data-lucide="send"></i>
+                    </button>
+                </footer>
+            </div>
+
+            <!-- Welcome screen mobile hamburger (when no chat is open) -->
+            <button class="mobile-hamburger welcome-hamburger" id="btn-mobile-sidebar-welcome" title="Open sidebar">
+                <i data-lucide="menu"></i>
+            </button>
+        </main>
+
+        <!-- RIGHT PANEL -->
+        <aside class="right-panel collapsed" id="right-panel">
+            <header class="right-panel-header">
+                <h3 id="right-panel-title">Settings</h3>
+                <button id="btn-close-right" class="btn-icon"><i data-lucide="x"></i></button>
+            </header>
+
+            <div class="right-panel-body">
+                <section class="settings-section" id="section-settings">
+                    <div class="setting-group">
+                        <div class="setting-group-title">Profile</div>
+                        <label for="settings-username">Nickname</label>
+                        <input type="text" id="settings-username" placeholder="Username">
+                        <label for="settings-absence">Absence/Away Message</label>
+                        <input type="text" id="settings-absence" placeholder="Away from desk">
+                    </div>
+
+                    <div class="setting-group">
+                        <div class="setting-group-title">Theme Accent Color</div>
+                        <div class="theme-selector">
+                            <button class="theme-btn active" data-theme="cyan" style="--btn-color: #00e5ff;" title="Cyan Glow"></button>
+                            <button class="theme-btn" data-theme="emerald" style="--btn-color: #00e676;" title="Emerald Glow"></button>
+                            <button class="theme-btn" data-theme="violet" style="--btn-color: #8b5cf6;" title="Violet Glow"></button>
+                            <button class="theme-btn" data-theme="amber" style="--btn-color: #ff9100;" title="Amber Glow"></button>
+                            <button class="theme-btn" data-theme="rose" style="--btn-color: #ff1744;" title="Rose Glow"></button>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <div class="setting-group-title">IP Discovery Settings</div>
+                        <div class="switch-row">
+                            <span class="label-desc">
+                                <strong>IPv4 Subnet Broadcast</strong>
+                                <p>Scan local segment (255.255.255.255)</p>
+                            </span>
+                            <label class="switch">
+                                <input type="checkbox" id="settings-toggle-broadcast" checked>
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <label>Manual Scanning IPs / Subnets</label>
+                        <div class="add-ip-wrapper">
+                            <input type="text" id="input-manual-ip" placeholder="e.g. 192.168.20.255">
+                            <button id="btn-add-ip" class="btn-secondary">Add</button>
+                        </div>
+                        <ul class="manual-ips-list" id="manual-ips-list"></ul>
+                    </div>
+
+                    <div class="setting-group">
+                        <div class="setting-group-title">Member Master Mode</div>
+                        <div class="switch-row">
+                            <span class="label-desc">
+                                <strong>Act as Member Master</strong>
+                                <p>Coordinate discovery for other clients</p>
+                            </span>
+                            <label class="switch">
+                                <input type="checkbox" id="settings-is-master">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div id="master-ip-field-wrapper">
+                            <label for="settings-master-ip">Master Server IP/Hostname</label>
+                            <input type="text" id="settings-master-ip" placeholder="e.g. 192.168.10.15">
+                        </div>
+                    </div>
+
+                    <button id="btn-save-settings" class="btn-primary glow-hover">Save Settings</button>
+                </section>
+
+                <section class="transfers-section">
+                    <div class="peer-list-section-label">
+                        <span>Live File Transfers</span>
+                        <button id="btn-clear-transfers" class="btn-link" title="Clear completed transfers">Clear</button>
+                    </div>
+                    <div class="transfers-list" id="transfers-list">
+                        <div class="empty-state" id="empty-transfers">
+                            <div class="empty-state-icon">
+                                <i data-lucide="arrow-left-right"></i>
+                            </div>
+                            <p class="empty-state-title">No active transfers</p>
+                            <p class="empty-state-desc">No active file uploads or downloads.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </aside>
+    </div>
+</body>
+</html>
